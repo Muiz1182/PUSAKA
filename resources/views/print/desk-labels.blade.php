@@ -140,20 +140,20 @@
 
                 <!-- 4. FOOTER: KELAS & PENGESAHAN KEPALA SEKOLAH -->
                 <div class="flex items-end justify-between pt-0.5 border-t border-slate-300 text-[5.5pt] leading-tight mt-auto">
-                    <div class="leading-tight">
+                    <div class="leading-tight pb-0.5">
                         <span class="text-slate-500 font-medium">Kelas:</span>
                         <strong class="font-bold text-black">{{ $alloc->student->class_name }}</strong>
                     </div>
 
-                    <div class="text-center w-28 leading-none">
-                        <p class="font-semibold text-slate-600 text-[4.5pt] truncate">{{ $school->label_signer_title ?? 'Kepala Sekolah' }}</p>
-                        <div class="h-3 flex items-center justify-center my-0.5">
+                    <div class="text-center w-36 leading-none">
+                        <p class="font-semibold text-slate-700 text-[5.5pt] truncate">{{ $school->label_signer_title ?? 'Kepala Sekolah' }}</p>
+                        <div class="h-10 relative flex items-center justify-center my-0.5">
                             @if($school->label_stamp_url)
-                                <img src="{{ asset($school->label_stamp_url) }}" alt="TTD" class="max-h-3 w-auto object-contain">
+                                <img src="{{ asset($school->label_stamp_url) }}" alt="TTD & Stempel" class="max-h-10 max-w-[135px] object-contain">
                             @endif
                         </div>
-                        <p class="font-bold underline text-black text-[5.5pt] truncate">{{ $school->principal_name ?: $school->label_signer_name }}</p>
-                        <p class="font-mono text-[4.5pt] text-slate-500 truncate">NIP. {{ $school->principal_nip ?: $school->label_signer_nip }}</p>
+                        <p class="font-bold underline text-black text-[6pt] truncate">{{ $school->principal_name ?: $school->label_signer_name }}</p>
+                        <p class="font-mono text-[5pt] text-slate-600 truncate">NIP. {{ $school->principal_nip ?: $school->label_signer_nip }}</p>
                     </div>
                 </div>
             </div>
