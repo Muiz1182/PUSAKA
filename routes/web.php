@@ -64,5 +64,6 @@ Route::prefix('cetak')->name('print.')->group(function () {
     Route::get('/berita-acara', [PrintController::class, 'officialReport'])->name('official-report');
     Route::get('/denah-ruang', [PrintController::class, 'roomLayout'])->name('room-layout');
     Route::get('/label-meja', [PrintController::class, 'deskLabels'])->name('desk-labels');
+    Route::get('/nomor-meja', [PrintController::class, 'deskNumbers'])->name('desk-numbers');
     Route::get('/matriks-pengawas', [PrintController::class, 'proctorMatrix'])->name('proctor-matrix');
 });

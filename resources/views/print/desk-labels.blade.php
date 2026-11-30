@@ -9,6 +9,24 @@
 @section('document-name', 'Label Nomor Meja Peserta - ' . ($school->label_school_name ?? $school->name))
 
 @section('content')
+<!-- TOOLBAR OPSI TAB CETAK (NON-PRINT) -->
+<div class="no-print max-w-4xl mx-auto my-3 bg-slate-900 text-white p-3 rounded-xl border border-slate-800 shadow-xl flex flex-wrap items-center justify-between gap-3 text-xs">
+    <div class="flex items-center space-x-1.5 bg-slate-800 p-1 rounded-lg border border-slate-700">
+        <a href="{{ route('print.desk-numbers') }}" class="px-2.5 py-1 text-slate-300 hover:text-white hover:bg-slate-700/60 font-medium rounded transition flex items-center space-x-1">
+            <span>🏷️</span>
+            <span>Nomor Meja Saja (Angka Besar)</span>
+        </a>
+        <span class="px-2.5 py-1 bg-blue-600 text-white font-bold rounded shadow-xs flex items-center space-x-1">
+            <span>👤</span>
+            <span>Label Meja Peserta (Lengkap)</span>
+        </span>
+    </div>
+
+    <div class="text-slate-400 text-xs">
+        Format lengkap memuat nama siswa, NIS, nomor peserta, dan pengesahan.
+    </div>
+</div>
+
 @php
     $totalAllocations = $rooms->sum(fn($r) => $r->seatAllocations()->where('assessment_id', $assessment->id)->count());
 @endphp

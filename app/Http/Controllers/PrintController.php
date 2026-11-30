@@ -175,6 +175,56 @@ class PrintController extends Controller
         return view('print.desk-labels', compact('school', 'assessment', 'rooms'));
     }
 
+    public function deskNumbers(Request $request)
+    {
+        [$school, $assessment] = $this->getActiveContext();
+
+        $allRooms = Room::where('school_id', $school->id)->orderBy('code')->get();
+        
+        $selectedRoomId = $request->input('room_id', 'all');
+        $perPage = (int) $request->input('per_page', 6);
+        if (!in_array($perPage, [4, 6, 8])) {
+            $perPage = 6;
+        }
+
+        $maxDesksInput = $request->input('max_desks', null);
+
+        // Siapkan paket ruangan target
+        $targetRooms = collect();
+        if ($selectedRoomId === 'universal') {
+            // Mode universal: 1 ruangan virtual tanpa label nama ruang spesifik
+            $virtualRoom = new Room([
+                'code' => '',
+                'name' => 'Universal',
+                'capacity' => $maxDesksInput ? (int)$maxDesksInput : 20,
+            ]);
+            $targetRooms->push($virtualRoom);
+        } elseif ($selectedRoomId !== 'all') {
+            $targetRoom = Room::where('school_id', $school->id)->find($selectedRoomId);
+            if ($targetRoom) {
+                $cloned = clone $targetRoom;
+                if ($maxDesksInput) {
+                    $cloned->capacity = (int)$maxDesksInput;
+                }
+                $targetRooms->push($cloned);
+            } else {
+                $targetRooms = $allRooms;
+            }
+        } else {
+            $targetRooms = $allRooms->map(function ($r) use ($maxDesksInput) {
+                $cloned = clone $r;
+                if ($maxDesksInput) {
+                    $cloned->capacity = (int)$maxDesksInput;
+                }
+                return $cloned;
+            });
+        }
+
+        return view('print.desk-numbers', compact(
+            'school', 'assessment', 'allRooms', 'targetRooms', 'selectedRoomId', 'perPage', 'maxDesksInput'
+        ));
+    }
+
     public function proctorMatrix(Request $request)
     {
         [$school, $assessment] = $this->getActiveContext();

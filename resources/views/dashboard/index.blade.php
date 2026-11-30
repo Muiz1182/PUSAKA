@@ -216,16 +216,19 @@
                 <div>
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-xs font-bold text-slate-500 uppercase font-mono">Dokumen 02</span>
-                        <span class="text-[10px] bg-slate-100 text-slate-700 font-semibold px-2 py-0.5 rounded border border-slate-200">Stiker Meja</span>
+                        <span class="text-[10px] bg-blue-50 text-blue-700 font-bold px-2 py-0.5 rounded border border-blue-200">2 Format Meja</span>
                     </div>
-                    <h3 class="font-bold text-slate-900 text-sm">Label Nomor Meja Peserta</h3>
+                    <h3 class="font-bold text-slate-900 text-sm">Nomor & Label Meja</h3>
                     <p class="text-xs text-slate-600 mt-1 leading-relaxed">
-                        Sesuai standar fisik: kop 4 baris, nomor peserta dari NIS, kotak bordered nama, kelas/ruang, dan pengesahan kepala sekolah.
+                        Pilihan cetak <strong>Nomor Meja Saja</strong> (angka besar permanen per ruang) atau <strong>Label Meja Peserta</strong> (lengkap dengan nama siswa dan pengesahan).
                     </p>
                 </div>
-                <div class="mt-4 pt-3 border-t border-slate-200">
-                    <a href="{{ route('print.desk-labels') }}" target="_blank" class="w-full inline-flex items-center justify-center space-x-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold py-2 px-3 rounded-lg shadow-xs transition">
-                        <span>🏷️ Cetak Label Nomor Meja</span>
+                <div class="mt-4 pt-3 border-t border-slate-200 space-y-2">
+                    <a href="{{ route('print.desk-numbers') }}" target="_blank" class="w-full inline-flex items-center justify-center space-x-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold py-2 px-3 rounded-lg shadow-xs transition">
+                        <span>🔢 Cetak Nomor Meja Saja</span>
+                    </a>
+                    <a href="{{ route('print.desk-labels') }}" target="_blank" class="w-full inline-flex items-center justify-center space-x-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold py-1.5 px-3 rounded-lg transition border border-slate-300">
+                        <span>👤 Label Meja Peserta (Lengkap)</span>
                     </a>
                 </div>
             </div>
