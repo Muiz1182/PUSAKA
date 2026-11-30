@@ -26,11 +26,73 @@
     </div>
 @else
     @php
-        // 9 kartu per lembar (Grid 3 kolom x 3 baris presisi tanpa overflow)
-        $chunks = $allocations->chunk(9);
+        $pageMode = $pageMode ?? request('page_mode', 'class_separated');
+        if ($pageMode === 'class_separated' && ($sortBy ?? 'class') === 'class') {
+            // Kelompokkan per kelas terlebih dahulu agar setiap kelas mulai di lembar baru (sangat rapi untuk wali kelas)
+            $sheets = collect();
+            $byClass = $allocations->groupBy(fn($a) => $a->student->class_name);
+            foreach ($byClass as $className => $classAllocs) {
+                foreach ($classAllocs->chunk(9) as $chunk) {
+                    $sheets->push($chunk);
+                }
+            }
+        } else {
+            // Kontinu: 9 kartu per lembar tersambung tanpa jeda kelas
+            $sheets = $allocations->chunk(9);
+        }
     @endphp
 
-    @foreach($chunks as $pageIndex => $pageAllocations)
+    <!-- Toolbar Kontrol Filter & Urutan Cetak (Non-Print) -->
+    <div class="no-print max-w-5xl mx-auto my-3 bg-slate-900 text-white p-3 rounded-xl border border-slate-800 shadow-xl flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex items-center space-x-2">
+            <span class="text-blue-400 font-bold flex items-center space-x-1">
+                <span>🎛️</span>
+                <span>Opsi Cetak:</span>
+            </span>
+            <span class="text-slate-300">Total <strong>{{ $allocations->count() }}</strong> Siswa (<strong>{{ $sheets->count() }}</strong> Lembar F4)</span>
+        </div>
+
+        <form method="GET" action="{{ route('print.student-cards') }}" class="flex flex-wrap items-center gap-2">
+            <!-- Filter Kelas Tertentu -->
+            <div class="flex items-center space-x-1">
+                <label for="class_name" class="text-slate-400 font-medium">Kelas:</label>
+                <select name="class_name" id="class_name" onchange="this.form.submit()" class="bg-slate-800 text-white border border-slate-700 rounded px-2 py-1 font-semibold focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer">
+                    <option value="">Semua Kelas (VII A s/d IX G)</option>
+                    @if(isset($allClasses))
+                        @foreach($allClasses as $cls)
+                            <option value="{{ $cls }}" {{ request('class_name') === $cls ? 'selected' : '' }}>Kelas {{ $cls }}</option>
+                        @endforeach
+                    @endif
+                </select>
+            </div>
+
+            <!-- Urutan Cetak -->
+            <div class="flex items-center space-x-1">
+                <label for="sort_by" class="text-slate-400 font-medium">Urutkan:</label>
+                <select name="sort_by" id="sort_by" onchange="this.form.submit()" class="bg-slate-800 text-white border border-slate-700 rounded px-2 py-1 font-semibold focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer">
+                    <option value="class" {{ ($sortBy ?? 'class') === 'class' ? 'selected' : '' }}>Urut Kelas (VII A s/d IX G)</option>
+                    <option value="room" {{ ($sortBy ?? 'class') === 'room' ? 'selected' : '' }}>Urut Ruangan (Ruang 01 s/d 23)</option>
+                </select>
+            </div>
+
+            <!-- Mode Halaman -->
+            <div class="flex items-center space-x-1">
+                <label for="page_mode" class="text-slate-400 font-medium">Lembar:</label>
+                <select name="page_mode" id="page_mode" onchange="this.form.submit()" class="bg-slate-800 text-white border border-slate-700 rounded px-2 py-1 font-semibold focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer">
+                    <option value="class_separated" {{ ($pageMode ?? 'class_separated') === 'class_separated' ? 'selected' : '' }}>Lembar Baru per Kelas</option>
+                    <option value="continuous" {{ ($pageMode ?? 'class_separated') === 'continuous' ? 'selected' : '' }}>Kontinu (Sambung Terus)</option>
+                </select>
+            </div>
+
+            @if(request('class_name') || request('sort_by') || request('page_mode'))
+                <a href="{{ route('print.student-cards') }}" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded border border-slate-700 transition text-[11px]">
+                    Reset
+                </a>
+            @endif
+        </form>
+    </div>
+
+    @foreach($sheets as $pageIndex => $pageAllocations)
     <div class="page-sheet !p-[4mm_5mm]" style="font-family: Arial, Helvetica, sans-serif;">
         <!-- GRID 3 KOLOM x 3 BARIS (TOTAL 9 KARTU PER LEMBAR, PAS & BEBAS OVERFLOW) -->
         <div class="grid grid-cols-3 gap-2">

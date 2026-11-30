@@ -30,9 +30,74 @@ class PrintController extends Controller
             $query->where('room_id', $request->room_id);
         }
 
-        $allocations = $query->orderBy('room_id')->orderBy('seat_number')->get();
+        if ($request->filled('class_name')) {
+            $query->whereHas('student', function ($q) use ($request) {
+                $q->where('class_name', $request->class_name);
+            });
+        }
 
-        return view('print.student-cards', compact('school', 'assessment', 'allocations'));
+        $sortBy = $request->input('sort_by', 'class'); // Default: urut per kelas (VII A -> IX G)
+        $pageMode = $request->input('page_mode', 'class_separated'); // 'class_separated' (halaman baru per kelas) atau 'continuous'
+
+        $allocations = $query->get();
+
+        $getClassSortKey = function ($className) {
+            $c = strtoupper(trim((string)$className));
+            if (str_starts_with($c, 'VIII') || preg_match('/^(VIII|8)\b/i', $c)) {
+                $level = 8;
+                $sub = trim(preg_replace('/^(VIII|8)[\s\-_]*/i', '', $c));
+            } elseif (str_starts_with($c, 'VII') || preg_match('/^(VII|7)\b/i', $c)) {
+                $level = 7;
+                $sub = trim(preg_replace('/^(VII|7)[\s\-_]*/i', '', $c));
+            } elseif (str_starts_with($c, 'IX') || preg_match('/^(IX|9)\b/i', $c)) {
+                $level = 9;
+                $sub = trim(preg_replace('/^(IX|9)[\s\-_]*/i', '', $c));
+            } else {
+                $level = 10;
+                $sub = $c;
+            }
+            return sprintf('%02d_%s', $level, $sub);
+        };
+
+        if ($sortBy === 'class') {
+            $allocations = $allocations->sort(function ($a, $b) use ($getClassSortKey) {
+                $classA = $getClassSortKey($a->student?->class_name ?? '');
+                $classB = $getClassSortKey($b->student?->class_name ?? '');
+
+                if ($classA !== $classB) {
+                    return strcmp($classA, $classB);
+                }
+
+                // Dalam kelas yang sama, urutkan berdasarkan nomor peserta, lalu nama
+                $numA = (int) preg_replace('/[^0-9]/', '', (string)$a->exam_number);
+                $numB = (int) preg_replace('/[^0-9]/', '', (string)$b->exam_number);
+                if ($numA !== $numB) {
+                    return $numA <=> $numB;
+                }
+
+                return strcmp($a->student?->name ?? '', $b->student?->name ?? '');
+            })->values();
+        } else {
+            // Urutan per ruangan lalu nomor meja
+            $allocations = $allocations->sortBy([
+                ['room_id', 'asc'],
+                ['seat_number', 'asc'],
+            ])->values();
+        }
+
+        // Daftar kelas yang sudah terurut untuk dropdown filter
+        $allClasses = \App\Models\Student::where('school_id', $school->id)
+            ->whereNotNull('class_name')
+            ->distinct()
+            ->pluck('class_name')
+            ->toArray();
+        usort($allClasses, fn($a, $b) => strcmp($getClassSortKey($a), $getClassSortKey($b)));
+
+        $rooms = Room::where('school_id', $school->id)->orderBy('code')->get();
+
+        return view('print.student-cards', compact(
+            'school', 'assessment', 'allocations', 'allClasses', 'rooms', 'sortBy', 'pageMode'
+        ));
     }
 
     public function proctorCards(Request $request)
