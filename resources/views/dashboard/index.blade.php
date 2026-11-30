@@ -276,16 +276,19 @@
                 <div>
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-xs font-bold text-slate-500 uppercase font-mono">Dokumen 05</span>
-                        <span class="text-[10px] bg-slate-100 text-slate-700 font-semibold px-2 py-0.5 rounded border border-slate-200">Ditempel di Pintu</span>
+                        <span class="text-[10px] bg-slate-100 text-slate-700 font-semibold px-2 py-0.5 rounded border border-slate-200">Denah & Pintu</span>
                     </div>
-                    <h3 class="font-bold text-slate-900 text-sm">Denah Ruang & Banner Pintu</h3>
+                    <h3 class="font-bold text-slate-900 text-sm">Denah Ruang & Label Pintu</h3>
                     <p class="text-xs text-slate-600 mt-1 leading-relaxed">
-                        Visualisasi tata letak meja peserta dan informasi pengawas untuk ditempel di depan pintu masuk setiap ruangan ujian.
+                        Murni denah tata letak meja peserta berkode warna jenjang kelas, serta penanda label pintu masuk ruangan.
                     </p>
                 </div>
-                <div class="mt-4 pt-3 border-t border-slate-200">
+                <div class="mt-4 pt-3 border-t border-slate-200 space-y-2">
                     <a href="{{ route('print.room-layout') }}" target="_blank" class="w-full inline-flex items-center justify-center space-x-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2 px-3 rounded-lg transition">
-                        <span>🖨️ Cetak Denah & Banner Pintu</span>
+                        <span>🗺️ Cetak Denah Tempat Duduk</span>
+                    </a>
+                    <a href="{{ route('print.room-door-labels') }}" target="_blank" class="w-full inline-flex items-center justify-center space-x-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold py-1.5 px-3 rounded-lg transition border border-slate-300">
+                        <span>🚪 Cetak Label Pintu Ruang</span>
                     </a>
                 </div>
             </div>

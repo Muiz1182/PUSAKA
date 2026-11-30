@@ -225,6 +225,19 @@ class PrintController extends Controller
         ));
     }
 
+    public function roomDoorLabels(Request $request)
+    {
+        [$school, $assessment] = $this->getActiveContext();
+
+        $roomsQuery = Room::where('school_id', $school->id);
+        if ($request->filled('room_id')) {
+            $roomsQuery->where('id', $request->room_id);
+        }
+        $rooms = $roomsQuery->orderBy('code')->get();
+
+        return view('print.room-door-label', compact('school', 'assessment', 'rooms'));
+    }
+
     public function proctorMatrix(Request $request)
     {
         [$school, $assessment] = $this->getActiveContext();
