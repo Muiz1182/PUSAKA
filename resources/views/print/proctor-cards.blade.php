@@ -1,7 +1,7 @@
 @extends('layouts.print')
 
 @section('title', 'Cetak Kartu Panitia & Pengawas Ujian')
-@section('page-size', '215mm 330mm portrait')
+@section('page-size', '215mm 330mm')
 @section('page-orientation', 'portrait')
 @section('page-paper', 'F4')
 @section('page-margin', '5mm 6mm')

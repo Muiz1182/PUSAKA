@@ -1,7 +1,7 @@
 @extends('layouts.print')
 
 @section('title', 'Cetak Matriks Jadwal Pengawas Ujian')
-@section('page-size', '330mm 215mm landscape')
+@section('page-size', '330mm 215mm')
 @section('page-orientation', 'landscape')
 @section('page-paper', 'F4')
 @section('page-margin', '5mm 7mm')

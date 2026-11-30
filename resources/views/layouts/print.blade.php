@@ -11,8 +11,8 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style id="dynamic-print-style">
         @page {
-            size: @yield('page-size', '215mm 330mm') @yield('page-orientation', 'portrait');
-            margin: @yield('page-margin', '6mm 8mm');
+            size: @yield('page-size', '215mm 330mm');
+            margin: @yield('page-margin', '5mm 6mm');
         }
     </style>
     <style>
@@ -20,26 +20,43 @@
             .no-print {
                 display: none !important;
             }
-            body {
+            html, body {
                 background: white !important;
                 color: black !important;
                 margin: 0 !important;
                 padding: 0 !important;
+                width: 100% !important;
+                height: auto !important;
+                overflow: visible !important;
                 -webkit-print-color-adjust: exact;
                 print-color-adjust: exact;
+            }
+            #print-document-root {
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
             }
             .page-sheet {
                 box-shadow: none !important;
                 margin: 0 !important;
+                border: none !important;
                 width: 100% !important;
+                max-width: 100% !important;
                 min-height: auto !important;
-                padding: 0 !important;
-                page-break-after: always;
-                break-after: page;
+                box-sizing: border-box !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                break-after: page !important;
+                page-break-after: always !important;
             }
-            .page-sheet:last-of-type {
-                page-break-after: avoid;
-                break-after: avoid;
+            .page-sheet:last-of-type,
+            .page-sheet:last-child {
+                break-after: auto !important;
+                page-break-after: auto !important;
+            }
+            .card-item {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
             }
         }
         @media screen {
@@ -125,11 +142,11 @@
             if (currentPaper === 'F4') {
                 widthMm = currentOrientation === 'landscape' ? 330 : 215;
                 heightMm = currentOrientation === 'landscape' ? 215 : 330;
-                margin = currentOrientation === 'landscape' ? '5mm 7mm' : '7mm 9mm';
+                margin = currentOrientation === 'landscape' ? '5mm 7mm' : '5mm 6mm';
             } else {
                 widthMm = currentOrientation === 'landscape' ? 297 : 210;
                 heightMm = currentOrientation === 'landscape' ? 210 : 297;
-                margin = currentOrientation === 'landscape' ? '5mm 7mm' : '7mm 9mm';
+                margin = currentOrientation === 'landscape' ? '5mm 7mm' : '5mm 6mm';
             }
 
             // Update aturan @page CSS agar browser printer dialog (Chrome dll) langsung mengikuti orientasi & ukuran kertas
@@ -137,7 +154,7 @@
             if (styleEl) {
                 styleEl.innerHTML = `
                     @page {
-                        size: ${widthMm}mm ${heightMm}mm ${currentOrientation};
+                        size: ${widthMm}mm ${heightMm}mm;
                         margin: ${margin};
                     }
                 `;

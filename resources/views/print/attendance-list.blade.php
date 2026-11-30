@@ -1,7 +1,7 @@
 @extends('layouts.print')
 
 @section('title', 'Cetak Daftar Hadir Pengawas Ruang')
-@section('page-size', '215mm 330mm portrait')
+@section('page-size', '215mm 330mm')
 @section('page-orientation', 'portrait')
 @section('page-paper', 'F4')
 @section('page-margin', '8mm 10mm')
