@@ -166,13 +166,16 @@ class PrintController extends Controller
     {
         [$school, $assessment] = $this->getActiveContext();
 
+        $allRooms = Room::where('school_id', $school->id)->orderBy('code')->get();
+        $selectedRoomId = $request->input('room_id', 'all');
+
         $roomsQuery = Room::where('school_id', $school->id);
-        if ($request->filled('room_id')) {
-            $roomsQuery->where('id', $request->room_id);
+        if ($selectedRoomId !== 'all') {
+            $roomsQuery->where('id', $selectedRoomId);
         }
         $rooms = $roomsQuery->orderBy('code')->get();
 
-        return view('print.desk-labels', compact('school', 'assessment', 'rooms'));
+        return view('print.desk-labels', compact('school', 'assessment', 'rooms', 'allRooms', 'selectedRoomId'));
     }
 
     public function deskNumbers(Request $request)
