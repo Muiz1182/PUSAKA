@@ -38,6 +38,10 @@ class PrintController extends Controller
 
         $sortBy = $request->input('sort_by', 'class'); // Default: urut per kelas (VII A -> IX G)
         $pageMode = $request->input('page_mode', 'class_separated'); // 'class_separated' (halaman baru per kelas) atau 'continuous'
+        $sideMode = $request->input('side_mode', 'duplex'); // 'duplex' (depan & belakang), 'front' (depan saja), 'back_master' (1 lembar belakang saja)
+        if (!in_array($sideMode, ['duplex', 'front', 'back_master'])) {
+            $sideMode = 'duplex';
+        }
 
         $allocations = $query->get();
 
@@ -95,8 +99,14 @@ class PrintController extends Controller
 
         $rooms = Room::where('school_id', $school->id)->orderBy('code')->get();
 
+        $schedules = ExamSchedule::where('assessment_id', $assessment->id)
+            ->orderBy('exam_date')
+            ->orderBy('session_number')
+            ->orderBy('time_start')
+            ->get();
+
         return view('print.student-cards', compact(
-            'school', 'assessment', 'allocations', 'allClasses', 'rooms', 'sortBy', 'pageMode'
+            'school', 'assessment', 'allocations', 'allClasses', 'rooms', 'sortBy', 'pageMode', 'sideMode', 'schedules'
         ));
     }
 
